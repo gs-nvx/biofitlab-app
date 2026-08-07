@@ -1,0 +1,51 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: biofitlab-backend
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:biofitlab-db-name}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USER:biofitlab-db-user}
+    password: ${DB_PASSWORD:biofitlab-db-password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Lo schema e' governato da liquibase: Hibernate deve solo validare la coerenza,
+      # mai generare/alterare tabelle da solo.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+# Configurazione JWT (usata dal modulo auth nel prossimo step)
+jwt:
+  secret: ${JWT_SECRET:changeme-in-env-do-not-use-in-prod}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+storage:
+  base-path: ${STORAGE_PATH:/data/uploads}
+
+app:
+  cors:
+    allowed-origins: http://localhost:5173

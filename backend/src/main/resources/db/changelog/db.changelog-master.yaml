@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/001-create-utente-cliente.yaml
+      relativeToChangelogFile: false
+  - include:
+      file: db/changelog/changes/002-seed-admin.yaml
+      relativeToChangelogFile: false
+  - include:
+      file: db/changelog/changes/003-add-nome-cognome-utente.yaml
+      relativeToChangelogFile: false
+  - include:
+      file: db/changelog/changes/004-create-esercizio.yaml
+      relativeToChangelogFile: false
+  - include:
+      file: db/changelog/changes/005-create-scheda-allenamento.yaml
+      relativeToChangelogFile: false
+  - include:
+      file: db/changelog/changes/006-create-categoria-alimento.yaml
+      relativeToChangelogFile: false
+  - include:
+      file: db/changelog/changes/007-create-piano-alimentare.yaml
+      relativeToChangelogFile: false
+  - include:
+      file: db/changelog/changes/008-create-selezione-feedback-dieta.yaml
+      relativeToChangelogFile: false
+  - include:
+      file: db/changelog/changes/009-create-progressi.yaml
+      relativeToChangelogFile: false
+

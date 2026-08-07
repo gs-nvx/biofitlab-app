@@ -1,0 +1,167 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 007-create-scheda-allenamento
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: scheda_allenamento
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: cliente_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_scheda_cliente
+                    references: cliente(id)
+              - column:
+                  name: nome
+                  type: varchar(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_inizio
+                  type: date
+              - column:
+                  name: data_fine
+                  type: date
+              - column:
+                  name: note_generali
+                  type: text
+              - column:
+                  name: stato
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 008-create-giorno-allenamento
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: giorno_allenamento
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: scheda_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_giorno_scheda
+                    references: scheda_allenamento(id)
+              - column:
+                  name: nome_giorno
+                  type: varchar(100)
+              - column:
+                  name: giorno_settimana
+                  type: varchar(20)
+
+  - changeSet:
+      id: 009-create-esercizio-giorno
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: esercizio_giorno
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: giorno_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_esgiorno_giorno
+                    references: giorno_allenamento(id)
+              - column:
+                  name: esercizio_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_esgiorno_esercizio
+                    references: esercizio(id)
+              - column:
+                  name: ordine
+                  type: int
+              - column:
+                  name: serie
+                  type: int
+              - column:
+                  name: ripetizioni
+                  type: varchar(20)
+              - column:
+                  name: carico_kg
+                  type: decimal(6,2)
+              - column:
+                  name: tempo_riposo_secondi
+                  type: int
+              - column:
+                  name: note_admin
+                  type: text
+
+  - changeSet:
+      id: 010-create-feedback-allenamento
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: feedback_allenamento
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: cliente_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_feedback_all_cliente
+                    references: cliente(id)
+              - column:
+                  name: esercizio_giorno_id
+                  type: bigint
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_feedback_all_esgiorno
+                    references: esercizio_giorno(id)
+              - column:
+                  name: giorno_id
+                  type: bigint
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_feedback_all_giorno
+                    references: giorno_allenamento(id)
+              - column:
+                  name: testo
+                  type: text
+              - column:
+                  name: rpe_percepito
+                  type: int
+              - column:
+                  name: carico_effettivo
+                  type: decimal(6,2)
+              - column:
+                  name: data
+                  type: datetime
+                  constraints:
+                    nullable: false

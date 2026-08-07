@@ -1,0 +1,94 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 017-create-selezione-alternativa
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: selezione_alternativa
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: pasto_alimento_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_selezione_pastoalimento
+                    references: pasto_alimento(id)
+              - column:
+                  name: cliente_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_selezione_cliente
+                    references: cliente(id)
+              - column:
+                  name: alimento_scelto_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_selezione_alimento
+                    references: alimento(id)
+              - column:
+                  name: quantita_scelta
+                  type: decimal(6,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data
+                  type: datetime
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 018-create-feedback-dieta
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: feedback_dieta
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: cliente_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_feedback_dieta_cliente
+                    references: cliente(id)
+              - column:
+                  name: pasto_id
+                  type: bigint
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_feedback_dieta_pasto
+                    references: pasto(id)
+              - column:
+                  name: giorno_id
+                  type: bigint
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_feedback_dieta_giorno
+                    references: giorno_piano(id)
+              - column:
+                  name: testo
+                  type: text
+              - column:
+                  name: valutazione
+                  type: varchar(30)
+              - column:
+                  name: data
+                  type: datetime
+                  constraints:
+                    nullable: false

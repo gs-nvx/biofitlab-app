@@ -1,0 +1,55 @@
+services:
+
+  mysql:
+    image: mysql:8.4
+    container_name: biofitlab-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-biofitlab}
+      MYSQL_USER: ${DB_USER:-biofitlab}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-biofitlab}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootpass}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: biofitlab-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - uploads_data:/data/uploads
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-biofitlab}
+      DB_USER: ${DB_USER:-biofitlab}
+      DB_PASSWORD: ${DB_PASSWORD:-biofitlab}
+      JWT_SECRET: ${JWT_SECRET:-changeme-in-env-do-not-use-in-prod}
+    ports:
+      - "8080:8080"
+
+  # Verra' abilitato quando scaffoldiamo il frontend React (prossimo step)
+  # frontend:
+  #   build:
+  #     context: ./frontend
+  #   container_name: biofitlab-frontend
+  #   restart: unless-stopped
+  #   depends_on:
+  #     - backend
+  #   ports:
+  #     - "5173:80"
+
+volumes:
+  mysql_data:
+  uploads_data:

@@ -1,0 +1,21 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 004-seed-admin
+      author: biofitlab
+      changes:
+        - insert:
+            tableName: utente
+            columns:
+              - column:
+                  name: email
+                  value: admin@biofitlab.it
+              - column:
+                  name: password_hash
+                  value: $2a$12$jf07LX8cYG26cbFKo4uDjeQx61abCJ04c2cUHf8ildBjMr3alsbtG
+              - column:
+                  name: ruolo
+                  value: ADMIN
+              - column:
+                  name: attivo
+                  valueBoolean: true

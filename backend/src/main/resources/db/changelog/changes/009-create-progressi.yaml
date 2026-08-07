@@ -1,0 +1,112 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 019-create-misura-corporea
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: misura_corporea
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: cliente_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_misura_cliente
+                    references: cliente(id)
+              - column:
+                  name: data
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: peso_kg
+                  type: decimal(6,2)
+              - column:
+                  name: circonferenza_vita
+                  type: decimal(6,2)
+              - column:
+                  name: circonferenza_fianchi
+                  type: decimal(6,2)
+              - column:
+                  name: circonferenza_braccio
+                  type: decimal(6,2)
+              - column:
+                  name: circonferenza_coscia
+                  type: decimal(6,2)
+              - column:
+                  name: percentuale_massa_grassa
+                  type: decimal(5,2)
+              - column:
+                  name: note
+                  type: text
+
+  - changeSet:
+      id: 020-index-misura-cliente-data
+      author: biofitlab
+      changes:
+        - createIndex:
+            indexName: idx_misura_cliente_data
+            tableName: misura_corporea
+            columns:
+              - column:
+                  name: cliente_id
+              - column:
+                  name: data
+
+  - changeSet:
+      id: 021-create-obiettivo
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: obiettivo
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: cliente_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_obiettivo_cliente
+                    references: cliente(id)
+              - column:
+                  name: tipo
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: valore_target
+                  type: decimal(8,2)
+              - column:
+                  name: unita_misura
+                  type: varchar(20)
+              - column:
+                  name: data_creazione
+                  type: date
+                  defaultValueComputed: (CURRENT_DATE)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_target
+                  type: date
+              - column:
+                  name: stato
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: note
+                  type: text

@@ -1,0 +1,15 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 005-add-nome-cognome-utente
+      author: biofitlab
+      changes:
+        - addColumn:
+            tableName: utente
+            columns:
+              - column:
+                  name: nome
+                  type: varchar(100)
+              - column:
+                  name: cognome
+                  type: varchar(100)

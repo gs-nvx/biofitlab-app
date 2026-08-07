@@ -1,0 +1,74 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 011-create-categoria-alimento
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: categoria_alimento
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: nome
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: nutriente_riferimento
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 012-create-alimento
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: alimento
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: nome
+                  type: varchar(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: categoria_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_alimento_categoria
+                    references: categoria_alimento(id)
+              - column:
+                  name: kcal_100g
+                  type: decimal(6,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: proteine_100g
+                  type: decimal(6,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: carboidrati_100g
+                  type: decimal(6,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: lipidi_100g
+                  type: decimal(6,2)
+                  constraints:
+                    nullable: false

@@ -1,0 +1,92 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 001-create-utente
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: utente
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: email
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_utente_email
+              - column:
+                  name: password_hash
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ruolo
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: attivo
+                  type: tinyint(1)
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_creazione
+                  type: datetime
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 002-create-cliente
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: cliente
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: utente_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_cliente_utente
+                    foreignKeyName: fk_cliente_utente
+                    references: utente(id)
+              - column:
+                  name: data_inizio_collaborazione
+                  type: date
+              - column:
+                  name: note_admin
+                  type: text
+              - column:
+                  name: stato
+                  type: varchar(20)
+                  defaultValue: ATTIVO
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 003-index-cliente-stato
+      author: biofitlab
+      changes:
+        - createIndex:
+            indexName: idx_cliente_stato
+            tableName: cliente
+            columns:
+              - column:
+                  name: stato

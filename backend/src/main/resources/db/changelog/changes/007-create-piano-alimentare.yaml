@@ -1,0 +1,134 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 013-create-piano-alimentare
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: piano_alimentare
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: cliente_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_piano_cliente
+                    references: cliente(id)
+              - column:
+                  name: nome
+                  type: varchar(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_inizio
+                  type: date
+              - column:
+                  name: data_fine
+                  type: date
+              - column:
+                  name: note_generali
+                  type: text
+              - column:
+                  name: stato
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 014-create-giorno-piano
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: giorno_piano
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: piano_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_giornopiano_piano
+                    references: piano_alimentare(id)
+              - column:
+                  name: giorno_settimana
+                  type: varchar(20)
+              - column:
+                  name: note_giorno
+                  type: text
+
+  - changeSet:
+      id: 015-create-pasto
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: pasto
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: giorno_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_pasto_giorno
+                    references: giorno_piano(id)
+              - column:
+                  name: tipo_pasto
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ordine
+                  type: int
+
+  - changeSet:
+      id: 016-create-pasto-alimento
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: pasto_alimento
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: pasto_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_pastoalimento_pasto
+                    references: pasto(id)
+              - column:
+                  name: alimento_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_pastoalimento_alimento
+                    references: alimento(id)
+              - column:
+                  name: quantita
+                  type: decimal(6,2)
+                  constraints:
+                    nullable: false

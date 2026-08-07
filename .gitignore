@@ -1,0 +1,19 @@
+# Ambiente locale
+.env
+
+# Backend (Maven/Java)
+backend/target/
+backend/*.iml
+
+# Frontend (Node)
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
