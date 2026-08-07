@@ -1,5 +1,6 @@
 # Ambiente locale
 .env
+.env.example
 
 # Backend (Maven/Java)
 backend/target/
