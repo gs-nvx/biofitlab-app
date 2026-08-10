@@ -24,13 +24,7 @@ public class FeedbackAllenamentoController {
         this.feedbackService = feedbackService;
     }
 
-    @PostMapping
-    public ResponseEntity<FeedbackAllenamentoResponse> creaFeedback(Authentication authentication,
-                                                                    @Valid @RequestBody FeedbackAllenamentoRequest request) {
-        log.info("chiamata a creaFeedback ricevuta");
-        FeedbackAllenamentoResponse response = feedbackService.creaFeedback(authentication.getName(), request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
-    }
+    // --- ADMIN ---
 
     @GetMapping("/cliente/{clienteId}")
     public ResponseEntity<PageResponse<FeedbackAllenamentoResponse>> listaFeedbackCliente(
@@ -39,4 +33,15 @@ public class FeedbackAllenamentoController {
         log.info("chiamata a listaFeedbackCliente ricevuta con id {}", clienteId);
         return ResponseEntity.ok(feedbackService.listaFeedbackCliente(clienteId, pageable));
     }
+
+    // --- CLIENTE ---
+
+    @PostMapping
+    public ResponseEntity<FeedbackAllenamentoResponse> creaFeedback(Authentication authentication,
+                                                                    @Valid @RequestBody FeedbackAllenamentoRequest request) {
+        log.info("chiamata a creaFeedback ricevuta");
+        FeedbackAllenamentoResponse response = feedbackService.creaFeedback(authentication.getName(), request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
 }

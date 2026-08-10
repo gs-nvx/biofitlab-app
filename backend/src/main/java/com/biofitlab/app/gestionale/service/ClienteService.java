@@ -5,6 +5,7 @@ import com.biofitlab.app.auth.entity.UtenteEntity;
 import com.biofitlab.app.auth.repository.UtenteRepository;
 import com.biofitlab.app.common.PageResponse;
 import com.biofitlab.app.common.ResourceNotFoundException;
+import com.biofitlab.app.gestionale.dto.ClienteUpdateRequest;
 import com.biofitlab.app.gestionale.entity.StatoCliente;
 import com.biofitlab.app.gestionale.dto.ClienteCreateRequest;
 import com.biofitlab.app.gestionale.dto.ClienteResponse;
@@ -51,8 +52,40 @@ public class ClienteService {
                 .dataInizioCollaborazione(request.dataInizioCollaborazione())
                 .noteAdmin(request.noteAdmin())
                 .stato(StatoCliente.ATTIVO)
+                .codiceFiscale(request.codiceFiscale())
+                .partitaIva(request.partitaIva())
+                .indirizzo(request.indirizzo())
+                .citta(request.citta())
+                .cap(request.cap())
+                .provincia(request.provincia())
+                .pec(request.pec())
+                .codiceSdi(request.codiceSdi())
                 .build();
         cliente = clienteRepository.save(cliente);
+
+        return toResponse(cliente);
+    }
+
+    @Transactional
+    public ClienteResponse aggiornaCliente(Long id, ClienteUpdateRequest request) {
+        ClienteEntity cliente = clienteRepository.findByIdWithUtente(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Cliente non trovato: " + id));
+
+        UtenteEntity utente = cliente.getUtente();
+        utente.setNome(request.nome());
+        utente.setCognome(request.cognome());
+
+        cliente.setDataInizioCollaborazione(request.dataInizioCollaborazione());
+        cliente.setNoteAdmin(request.noteAdmin());
+        cliente.setStato(request.stato());
+        cliente.setCodiceFiscale(request.codiceFiscale());
+        cliente.setPartitaIva(request.partitaIva());
+        cliente.setIndirizzo(request.indirizzo());
+        cliente.setCitta(request.citta());
+        cliente.setCap(request.cap());
+        cliente.setProvincia(request.provincia());
+        cliente.setPec(request.pec());
+        cliente.setCodiceSdi(request.codiceSdi());
 
         return toResponse(cliente);
     }
@@ -76,7 +109,15 @@ public class ClienteService {
                 utente.getCognome(),
                 cliente.getDataInizioCollaborazione(),
                 cliente.getNoteAdmin(),
-                cliente.getStato()
+                cliente.getStato(),
+                cliente.getCodiceFiscale(),
+                cliente.getPartitaIva(),
+                cliente.getIndirizzo(),
+                cliente.getCitta(),
+                cliente.getCap(),
+                cliente.getProvincia(),
+                cliente.getPec(),
+                cliente.getCodiceSdi()
         );
     }
 }

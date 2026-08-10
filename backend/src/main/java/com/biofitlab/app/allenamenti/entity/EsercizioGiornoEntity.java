@@ -44,4 +44,11 @@ public class EsercizioGiornoEntity {
 
     @Column(name = "note_admin", columnDefinition = "TEXT")
     private String noteAdmin;
+
+    @Column(name = "progressione_automatica", nullable = false)
+    @Builder.Default
+    private boolean progressioneAutomatica = false;
+
+    @Column(name = "incremento_kg", precision = 5, scale = 2)
+    private BigDecimal incrementoKg;
 }

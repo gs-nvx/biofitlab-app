@@ -1,5 +1,6 @@
 package com.biofitlab.app.allenamenti.controller;
 
+import com.biofitlab.app.allenamenti.dto.DuplicaSchedaRequest;
 import com.biofitlab.app.allenamenti.service.SchedaAllenamentoService;
 import com.biofitlab.app.allenamenti.dto.SchedaAllenamentoRequest;
 import com.biofitlab.app.allenamenti.dto.SchedaAllenamentoResponse;
@@ -24,6 +25,8 @@ public class SchedaAllenamentoController {
     public SchedaAllenamentoController(SchedaAllenamentoService schedaService) {
         this.schedaService = schedaService;
     }
+
+    // --- ADMIN ---
 
     @PostMapping
     public ResponseEntity<SchedaAllenamentoResponse> creaScheda(@Valid @RequestBody SchedaAllenamentoRequest request) {
@@ -52,9 +55,25 @@ public class SchedaAllenamentoController {
         return ResponseEntity.ok(schedaService.listaSchedeCliente(clienteId, pageable));
     }
 
+    @GetMapping("/template")
+    public ResponseEntity<PageResponse<SchedaAllenamentoSummary>> listaTemplate(
+            @PageableDefault(size = 20, sort = "nome") Pageable pageable) {
+        return ResponseEntity.ok(schedaService.listaTemplate(pageable));
+    }
+
+    @PostMapping("/{id}/duplica")
+    public ResponseEntity<SchedaAllenamentoResponse> duplicaScheda(
+            @PathVariable Long id,
+            @RequestBody DuplicaSchedaRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(schedaService.duplicaScheda(id, request));
+    }
+
+    // --- CLIENTE ---
+
     @GetMapping("/me/corrente")
     public ResponseEntity<SchedaAllenamentoResponse> getSchedaCorrente(Authentication authentication) {
         log.info("chiamata a getSchedaCorrente ricevuta");
         return ResponseEntity.ok(schedaService.getSchedaCorrenteDelCliente(authentication.getName()));
     }
+
 }

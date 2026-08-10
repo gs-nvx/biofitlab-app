@@ -23,8 +23,9 @@ public class EsercizioEntity {
     @Column(nullable = false, length = 150)
     private String nome;
 
-    @Column(name = "gruppo_muscolare", length = 50)
-    private String gruppoMuscolare;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "gruppo_muscolare", length = 20)
+    private GruppoMuscolare gruppoMuscolare;
 
     @Column(columnDefinition = "TEXT")
     private String descrizione;
@@ -34,4 +35,5 @@ public class EsercizioEntity {
 
     @Column(name = "attrezzatura_richiesta", length = 150)
     private String attrezzaturaRichiesta;
+
 }

@@ -65,6 +65,8 @@ public class SecurityConfig {
 
                         .requestMatchers("/api/v1/allenamenti/schede/me/**").hasRole(CLIENTE)
                         .requestMatchers(HttpMethod.POST, "/api/v1/allenamenti/feedback").hasRole(CLIENTE)
+                        .requestMatchers("/api/v1/allenamenti/esecuzioni/me").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/allenamenti/esecuzioni").authenticated()
                         .requestMatchers(HttpMethod.GET, ALLENAMENTI_ENDPOINT).hasRole(ADMIN)
                         .requestMatchers(HttpMethod.POST, ALLENAMENTI_ENDPOINT).hasRole(ADMIN)
                         .requestMatchers(HttpMethod.PUT, ALLENAMENTI_ENDPOINT).hasRole(ADMIN)

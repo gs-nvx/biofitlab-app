@@ -23,6 +23,8 @@ public class AlimentoController {
         this.alimentoService = alimentoService;
     }
 
+    // --- ADMIN ---
+
     @PostMapping
     public ResponseEntity<AlimentoResponse> creaAlimento(@Valid @RequestBody AlimentoRequest request) {
         log.info("chiamata POST ../api/v1/diete/alimenti a creaAlimento ricevuta");
@@ -37,10 +39,11 @@ public class AlimentoController {
     }
 
     @GetMapping
-    public ResponseEntity<PageResponse<AlimentoResponse>> listaAlimenti(
+    public ResponseEntity<PageResponse<AlimentoResponse>> cercaAlimenti(
+            @RequestParam(required = false) String nome,
+            @RequestParam(required = false) Long categoriaId,
             @PageableDefault(size = 30, sort = "nome") Pageable pageable) {
-        log.info("chiamata a GET ../api/v1/diete/alimenti a listaAlimenti ricevuta");
-        return ResponseEntity.ok(alimentoService.listaAlimenti(pageable));
+        return ResponseEntity.ok(alimentoService.cercaAlimenti(nome, categoriaId, pageable));
     }
 
     @GetMapping("/{id}")

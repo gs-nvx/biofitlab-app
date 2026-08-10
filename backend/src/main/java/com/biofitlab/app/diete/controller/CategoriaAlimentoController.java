@@ -23,6 +23,8 @@ public class CategoriaAlimentoController {
         this.categoriaService = categoriaService;
     }
 
+    // --- ADMIN ---
+
     @PostMapping
     public ResponseEntity<CategoriaAlimentoResponse> creaCategoria(@Valid @RequestBody CategoriaAlimentoRequest request) {
         log.info("chiamata POST ../api/v1/diete/categorie a creaCategoria ricevuta");

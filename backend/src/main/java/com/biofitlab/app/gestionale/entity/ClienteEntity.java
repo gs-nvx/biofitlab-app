@@ -36,4 +36,28 @@ public class ClienteEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private StatoCliente stato;
+
+    @Column(name = "codice_fiscale", length = 16)
+    private String codiceFiscale;
+
+    @Column(name = "partita_iva", length = 11)
+    private String partitaIva;
+
+    @Column(length = 255)
+    private String indirizzo;
+
+    @Column(length = 100)
+    private String citta;
+
+    @Column(length = 10)
+    private String cap;
+
+    @Column(length = 2)
+    private String provincia;
+
+    @Column(length = 255)
+    private String pec;
+
+    @Column(name = "codice_sdi", length = 7)
+    private String codiceSdi;
 }

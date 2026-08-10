@@ -24,6 +24,8 @@ public class SelezioneAlternativaController {
         this.selezioneService = selezioneService;
     }
 
+    // --- CLIENTE ---
+
     @PostMapping
     public ResponseEntity<SelezioneAlternativaResponse> creaSelezione(Authentication authentication,
                                                                       @Valid @RequestBody SelezioneAlternativaRequest request) {

@@ -1,0 +1,104 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 028-create-pacchetto
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: pacchetto
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: nome
+                  type: varchar(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: descrizione
+                  type: text
+              - column:
+                  name: prezzo_listino
+                  type: decimal(8,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: dicitura_fattura
+                  type: varchar(255)
+              - column:
+                  name: tipo_consumo
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: numero_incontri_inclusi
+                  type: int
+              - column:
+                  name: durata_mesi
+                  type: int
+
+  - changeSet:
+      id: 029-create-acquisto-pacchetto
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: acquisto_pacchetto
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: cliente_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_acquisto_cliente
+                    references: cliente(id)
+              - column:
+                  name: pacchetto_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_acquisto_pacchetto
+                    references: pacchetto(id)
+              - column:
+                  name: prezzo_pattuito
+                  type: decimal(8,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_acquisto
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: incontri_residui
+                  type: int
+              - column:
+                  name: data_scadenza
+                  type: date
+              - column:
+                  name: stato
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 030-index-acquisto-cliente
+      author: biofitlab
+      changes:
+        - createIndex:
+            indexName: idx_acquisto_cliente
+            tableName: acquisto_pacchetto
+            columns:
+              - column:
+                  name: cliente_id

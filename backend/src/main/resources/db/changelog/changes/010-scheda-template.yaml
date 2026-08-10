@@ -1,0 +1,24 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 022-scheda-cliente-nullable
+      author: biofitlab
+      changes:
+        - dropNotNullConstraint:
+            tableName: scheda_allenamento
+            columnName: cliente_id
+            columnDataType: bigint
+
+  - changeSet:
+      id: 023-scheda-is-template
+      author: biofitlab
+      changes:
+        - addColumn:
+            tableName: scheda_allenamento
+            columns:
+              - column:
+                  name: is_template
+                  type: tinyint(1)
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false

@@ -11,6 +11,14 @@ public record ClienteResponse(
         String cognome,
         LocalDate dataInizioCollaborazione,
         String noteAdmin,
-        StatoCliente stato
+        StatoCliente stato,
+        String codiceFiscale,
+        String partitaIva,
+        String indirizzo,
+        String citta,
+        String cap,
+        String provincia,
+        String pec,
+        String codiceSdi
 ) {
 }

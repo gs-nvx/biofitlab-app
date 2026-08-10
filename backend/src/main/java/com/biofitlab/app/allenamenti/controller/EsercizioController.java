@@ -1,5 +1,6 @@
 package com.biofitlab.app.allenamenti.controller;
 
+import com.biofitlab.app.allenamenti.entity.GruppoMuscolare;
 import com.biofitlab.app.allenamenti.service.EsercizioService;
 import com.biofitlab.app.allenamenti.dto.EsercizioRequest;
 import com.biofitlab.app.allenamenti.dto.EsercizioResponse;
@@ -27,6 +28,8 @@ public class EsercizioController {
         this.esercizioService = esercizioService;
     }
 
+    // --- ADMIN ---
+
     @PostMapping
     public ResponseEntity<EsercizioResponse> creaEsercizio(@Valid @RequestBody EsercizioRequest request) {
         log.info("chiamata a creaEsercizio ricevuta");
@@ -41,10 +44,13 @@ public class EsercizioController {
     }
 
     @GetMapping
-    public ResponseEntity<PageResponse<EsercizioResponse>> listaEsercizi(
+    public ResponseEntity<PageResponse<EsercizioResponse>> cercaEsercizi(
+            @RequestParam(required = false) String nome,
+            @RequestParam(required = false) GruppoMuscolare gruppoMuscolare,
+            @RequestParam(required = false) String attrezzatura,
             @PageableDefault(size = 20, sort = "nome") Pageable pageable) {
-        log.info("chiamata a listaEsercizi ricevuta");
-        return ResponseEntity.ok(esercizioService.listaEsercizi(pageable));
+        log.info("chiamata a cercaEsercizio ricevuta");
+        return ResponseEntity.ok(esercizioService.cercaEsercizi(nome, gruppoMuscolare, attrezzatura, pageable));
     }
 
     @GetMapping("/{id}")
@@ -74,5 +80,10 @@ public class EsercizioController {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_TYPE, "video/mp4")
                 .body(resource);
+    }
+
+    @GetMapping("/gruppi-muscolari")
+    public ResponseEntity<GruppoMuscolare[]> listaGruppiMuscolari() {
+        return ResponseEntity.ok(GruppoMuscolare.values());
     }
 }

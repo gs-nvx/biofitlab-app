@@ -13,6 +13,7 @@ public record SchedaAllenamentoResponse(
         LocalDate dataFine,
         String noteGenerali,
         StatoScheda stato,
+        boolean template,
         List<GiornoAllenamentoResponse> giorni
 ) {
 }

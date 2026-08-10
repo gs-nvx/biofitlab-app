@@ -3,6 +3,7 @@ package com.biofitlab.app.allenamenti.service;
 import com.biofitlab.app.allenamenti.dto.EsercizioRequest;
 import com.biofitlab.app.allenamenti.dto.EsercizioResponse;
 import com.biofitlab.app.allenamenti.entity.EsercizioEntity;
+import com.biofitlab.app.allenamenti.entity.GruppoMuscolare;
 import com.biofitlab.app.allenamenti.repository.EsercizioRepository;
 import com.biofitlab.app.common.FileStorageService;
 import com.biofitlab.app.common.PageResponse;
@@ -45,8 +46,13 @@ public class EsercizioService {
         return toResponse(esercizioRepository.save(esercizio));
     }
 
-    public PageResponse<EsercizioResponse> listaEsercizi(Pageable pageable) {
-        return PageResponse.from(esercizioRepository.findAll(pageable).map(this::toResponse));
+    public PageResponse<EsercizioResponse> cercaEsercizi(String nome,
+                                                         GruppoMuscolare gruppoMuscolare,
+                                                         String attrezzatura,
+                                                         Pageable pageable) {
+        return PageResponse.from(
+                esercizioRepository.search(nome, gruppoMuscolare, attrezzatura, pageable).map(this::toResponse)
+        );
     }
 
     public EsercizioResponse getEsercizio(Long id) {

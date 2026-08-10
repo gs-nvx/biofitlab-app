@@ -19,4 +19,6 @@ public interface SchedaAllenamentoRepository extends JpaRepository<SchedaAllenam
             ORDER BY s.dataInizio DESC
             """)
     Optional<SchedaAllenamentoEntity> findCorrenteByClienteId(@Param("clienteId") Long clienteId);
+
+    Page<SchedaAllenamentoEntity> findByIsTemplateTrue(Pageable pageable);
 }

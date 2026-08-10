@@ -1,0 +1,135 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 031-create-documento
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: documento
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: numero
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: anno
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cliente_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_documento_cliente
+                    references: cliente(id)
+              - column:
+                  name: data_emissione
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: regime_forfettario
+                  type: tinyint(1)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: applica_enpab
+                  type: tinyint(1)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: aliquota_iva
+                  type: decimal(5,2)
+              - column:
+                  name: imponibile
+                  type: decimal(10,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cassa_enpab
+                  type: decimal(10,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: iva
+                  type: decimal(10,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: bollo
+                  type: decimal(10,2)
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: totale
+                  type: decimal(10,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: stato_pagamento
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: note_admin
+                  type: text
+
+  - changeSet:
+      id: 032-unique-documento-numero-anno
+      author: biofitlab
+      changes:
+        - addUniqueConstraint:
+            tableName: documento
+            columnNames: numero, anno
+            constraintName: uk_documento_numero_anno
+
+  - changeSet:
+      id: 033-create-documento-riga
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: documento_riga
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: documento_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_riga_documento
+                    references: documento(id)
+              - column:
+                  name: acquisto_pacchetto_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_riga_acquisto
+                    foreignKeyName: fk_riga_acquisto
+                    references: acquisto_pacchetto(id)
+              - column:
+                  name: descrizione
+                  type: varchar(255)
+              - column:
+                  name: importo
+                  type: decimal(8,2)
+                  constraints:
+                    nullable: false

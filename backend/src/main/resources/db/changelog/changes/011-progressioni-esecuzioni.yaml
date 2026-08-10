@@ -1,0 +1,64 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 024-esercizio-giorno-progressione
+      author: biofitlab
+      changes:
+        - addColumn:
+            tableName: esercizio_giorno
+            columns:
+              - column:
+                  name: progressione_automatica
+                  type: tinyint(1)
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: incremento_kg
+                  type: decimal(5,2)
+
+  - changeSet:
+      id: 025-create-esecuzione-giorno
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: esecuzione_giorno
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: giorno_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_esecuzione_giorno
+                    references: giorno_allenamento(id)
+              - column:
+                  name: cliente_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_esecuzione_cliente
+                    references: cliente(id)
+              - column:
+                  name: data
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: note
+                  type: text
+
+  - changeSet:
+      id: 026-unique-esecuzione-giorno-cliente-data
+      author: biofitlab
+      changes:
+        - addUniqueConstraint:
+            tableName: esecuzione_giorno
+            columnNames: giorno_id, cliente_id, data
+            constraintName: uk_esecuzione_giorno_cliente_data

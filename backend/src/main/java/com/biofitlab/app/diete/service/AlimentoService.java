@@ -55,8 +55,8 @@ public class AlimentoService {
         return toResponse(alimentoRepository.save(alimento));
     }
 
-    public PageResponse<AlimentoResponse> listaAlimenti(Pageable pageable) {
-        return PageResponse.from(alimentoRepository.findAllWithCategoria(pageable).map(this::toResponse));
+    public PageResponse<AlimentoResponse> cercaAlimenti(String nome, Long categoriaId, Pageable pageable) {
+        return PageResponse.from(alimentoRepository.search(nome, categoriaId, pageable).map(this::toResponse));
     }
 
     public AlimentoResponse getAlimento(Long id) {

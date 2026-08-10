@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <style>
+        @page { size: A4; margin: 2cm; }
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 11pt; color: #222; }
+        .header { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .header h1 { font-size: 18pt; margin: 0; }
+        .box { border: 1px solid #ccc; padding: 12px; border-radius: 4px; width: 45%; }
+        .box h3 { margin-top: 0; font-size: 10pt; text-transform: uppercase; color: #666; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f5f5f5; font-size: 10pt; text-transform: uppercase; }
+        .totali { width: 40%; margin-left: auto; margin-top: 20px; }
+        .totali td { padding: 4px 8px; }
+        .totali .totale-finale { font-weight: bold; font-size: 13pt; border-top: 2px solid #222; }
+        .note { margin-top: 30px; font-size: 9pt; color: #666; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div>
+        <h1>Fattura n. {{NUMERO_PROGRESSIVO}}</h1>
+        <p>Data emissione: {{DATA_EMISSIONE}}</p>
+    </div>
+</div>
+
+<div style="display: flex; justify-content: space-between;">
+    <div class="box">
+        <h3>Emittente</h3>
+        <p>{{PROF_NOME}}<br/>
+            {{PROF_INDIRIZZO}}<br/>
+            C.F. {{PROF_CF}}<br/>
+            P.IVA {{PROF_PIVA}}</p>
+    </div>
+    <div class="box">
+        <h3>Cliente</h3>
+        <p>{{CLIENTE_NOME}}<br/>
+            {{CLIENTE_INDIRIZZO}}<br/>
+            C.F. {{CLIENTE_CF}}<br/>
+            P.IVA {{CLIENTE_PIVA}}</p>
+    </div>
+</div>
+
+<table>
+    <thead>
+    <tr><th>Descrizione</th><th style="text-align: right;">Importo</th></tr>
+    </thead>
+    <tbody>
+    {{RIGHE}}
+    </tbody>
+</table>
+
+<table class="totali">
+    <tr><td>Imponibile</td><td style="text-align: right;">{{IMPONIBILE}} &#8364;</td></tr>
+    {{RIGA_ENPAB}}
+    {{RIGA_IVA}}
+    {{RIGA_BOLLO}}
+    <tr class="totale-finale"><td>Totale</td><td style="text-align: right;">{{TOTALE}} &#8364;</td></tr>
+</table>
+
+<p class="note">
+    {{DICITURA_REGIME}}<br/>
+    {{IBAN_RIGA}}
+</p>
+</body>
+</html>

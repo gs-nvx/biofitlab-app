@@ -1,0 +1,33 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 027-anagrafica-fiscale-cliente
+      author: biofitlab
+      changes:
+        - addColumn:
+            tableName: cliente
+            columns:
+              - column:
+                  name: codice_fiscale
+                  type: varchar(16)
+              - column:
+                  name: partita_iva
+                  type: varchar(11)
+              - column:
+                  name: indirizzo
+                  type: varchar(255)
+              - column:
+                  name: citta
+                  type: varchar(100)
+              - column:
+                  name: cap
+                  type: varchar(10)
+              - column:
+                  name: provincia
+                  type: varchar(2)
+              - column:
+                  name: pec
+                  type: varchar(255)
+              - column:
+                  name: codice_sdi
+                  type: varchar(7)

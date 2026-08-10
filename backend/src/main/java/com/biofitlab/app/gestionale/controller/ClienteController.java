@@ -1,6 +1,7 @@
 package com.biofitlab.app.gestionale.controller;
 
 import com.biofitlab.app.common.PageResponse;
+import com.biofitlab.app.gestionale.dto.ClienteUpdateRequest;
 import com.biofitlab.app.gestionale.service.ClienteService;
 import com.biofitlab.app.gestionale.dto.ClienteCreateRequest;
 import com.biofitlab.app.gestionale.dto.ClienteResponse;
@@ -23,6 +24,8 @@ public class ClienteController {
         this.clienteService = clienteService;
     }
 
+    // --- ADMIN ---
+
     @PostMapping
     public ResponseEntity<ClienteResponse> creaCliente(@Valid @RequestBody ClienteCreateRequest request) {
         log.info("chiamata POST ../api/v1/gestionale/clienti a creaCliente ricevuta ");
@@ -42,5 +45,11 @@ public class ClienteController {
     public ResponseEntity<ClienteResponse> getCliente(@PathVariable Long id) {
         log.info("chiamata GET ../api/v1/gestionale/clienti/{id} a getCliente ricevuta per cliente: {}", id);
         return ResponseEntity.ok(clienteService.getCliente(id));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ClienteResponse> aggiornaCliente(@PathVariable Long id,
+                                                           @Valid @RequestBody ClienteUpdateRequest request) {
+        return ResponseEntity.ok(clienteService.aggiornaCliente(id, request));
     }
 }

@@ -25,13 +25,7 @@ public class FeedbackDietaController {
         this.feedbackService = feedbackService;
     }
 
-    @PostMapping
-    public ResponseEntity<FeedbackDietaResponse> creaFeedback(Authentication authentication,
-                                                              @Valid @RequestBody FeedbackDietaRequest request) {
-        log.info("chiamata POST ../api/v1/diete/feedback a creaFeedback ricevuta");
-        FeedbackDietaResponse response = feedbackService.creaFeedback(authentication.getName(), request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
-    }
+    // --- ADMIN ---
 
     @GetMapping("/cliente/{clienteId}")
     public ResponseEntity<PageResponse<FeedbackDietaResponse>> listaFeedbackCliente(
@@ -40,4 +34,16 @@ public class FeedbackDietaController {
         log.info("chiamata GET ../api/v1/diete/feedback/cliente/{clienteId} a listaFeedbackCliente ricevuta per cliente: {}", clienteId);
         return ResponseEntity.ok(feedbackService.listaFeedbackCliente(clienteId, pageable));
     }
+
+    // --- CLIENTE ---
+
+    @PostMapping
+    public ResponseEntity<FeedbackDietaResponse> creaFeedback(Authentication authentication,
+                                                              @Valid @RequestBody FeedbackDietaRequest request) {
+        log.info("chiamata POST ../api/v1/diete/feedback a creaFeedback ricevuta");
+        FeedbackDietaResponse response = feedbackService.creaFeedback(authentication.getName(), request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+
 }

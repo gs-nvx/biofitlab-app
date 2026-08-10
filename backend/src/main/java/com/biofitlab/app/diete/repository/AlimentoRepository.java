@@ -25,4 +25,18 @@ public interface AlimentoRepository extends JpaRepository<AlimentoEntity, Long> 
             """)
     List<AlimentoEntity> findByCategoriaIdAndIdNot(@Param("categoriaId") Long categoriaId,
                                                    @Param("idEscluso") Long idEscluso);
+
+    @Query(value = """
+            SELECT a FROM AlimentoEntity a JOIN FETCH a.categoria
+            WHERE (:nome IS NULL OR LOWER(a.nome) LIKE LOWER(CONCAT('%', :nome, '%')))
+            AND (:categoriaId IS NULL OR a.categoria.id = :categoriaId)
+            """,
+            countQuery = """
+            SELECT count(a) FROM AlimentoEntity a
+            WHERE (:nome IS NULL OR LOWER(a.nome) LIKE LOWER(CONCAT('%', :nome, '%')))
+            AND (:categoriaId IS NULL OR a.categoria.id = :categoriaId)
+            """)
+    Page<AlimentoEntity> search(@Param("nome") String nome,
+                                @Param("categoriaId") Long categoriaId,
+                                Pageable pageable);
 }

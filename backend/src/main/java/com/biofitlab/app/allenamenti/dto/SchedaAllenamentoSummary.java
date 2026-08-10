@@ -9,6 +9,7 @@ public record SchedaAllenamentoSummary(
         String nome,
         LocalDate dataInizio,
         LocalDate dataFine,
-        StatoScheda stato
+        StatoScheda stato,
+        boolean template
 ) {
 }

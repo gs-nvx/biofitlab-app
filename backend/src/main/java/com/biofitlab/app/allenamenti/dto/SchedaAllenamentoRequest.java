@@ -8,12 +8,13 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record SchedaAllenamentoRequest(
-        @NotNull Long clienteId,
+        Long clienteId,
         @NotBlank String nome,
         LocalDate dataInizio,
         LocalDate dataFine,
         String noteGenerali,
         @NotNull StatoScheda stato,
+        boolean template,
         List<GiornoAllenamentoRequest> giorni
 ) {
 }

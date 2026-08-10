@@ -2,6 +2,7 @@ package com.biofitlab.app.gestionale.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
@@ -11,6 +12,14 @@ public record ClienteCreateRequest(
         @NotBlank String nome,
         @NotBlank String cognome,
         LocalDate dataInizioCollaborazione,
-        String noteAdmin
+        String noteAdmin,
+        @Size(min = 16, max = 16) String codiceFiscale,
+        @Size(min = 11, max = 11) String partitaIva,
+        String indirizzo,
+        String citta,
+        @Size(max = 10) String cap,
+        @Size(min = 2, max = 2) String provincia,
+        @Email String pec,
+        @Size(min = 6, max = 7) String codiceSdi
 ) {
 }

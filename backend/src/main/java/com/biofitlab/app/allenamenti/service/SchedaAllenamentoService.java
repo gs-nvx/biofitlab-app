@@ -1,10 +1,7 @@
 package com.biofitlab.app.allenamenti.service;
 
 import com.biofitlab.app.allenamenti.dto.*;
-import com.biofitlab.app.allenamenti.entity.EsercizioEntity;
-import com.biofitlab.app.allenamenti.entity.EsercizioGiornoEntity;
-import com.biofitlab.app.allenamenti.entity.GiornoAllenamentoEntity;
-import com.biofitlab.app.allenamenti.entity.SchedaAllenamentoEntity;
+import com.biofitlab.app.allenamenti.entity.*;
 import com.biofitlab.app.allenamenti.repository.EsercizioRepository;
 import com.biofitlab.app.allenamenti.repository.SchedaAllenamentoRepository;
 import com.biofitlab.app.common.PageResponse;
@@ -34,8 +31,18 @@ public class SchedaAllenamentoService {
 
     @Transactional
     public SchedaAllenamentoResponse creaScheda(SchedaAllenamentoRequest request) {
-        ClienteEntity cliente = clienteRepository.findById(request.clienteId())
-                .orElseThrow(() -> new ResourceNotFoundException("Cliente non trovato: " + request.clienteId()));
+        ClienteEntity cliente = null;
+        if (request.template()) {
+            if (request.clienteId() != null) {
+                throw new IllegalArgumentException("Un template non puo' essere associato a un cliente");
+            }
+        } else {
+            if (request.clienteId() == null) {
+                throw new IllegalArgumentException("clienteId obbligatorio per una scheda non-template");
+            }
+            cliente = clienteRepository.findById(request.clienteId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Cliente non trovato: " + request.clienteId()));
+        }
 
         SchedaAllenamentoEntity scheda = SchedaAllenamentoEntity.builder()
                 .cliente(cliente)
@@ -44,13 +51,14 @@ public class SchedaAllenamentoService {
                 .dataFine(request.dataFine())
                 .noteGenerali(request.noteGenerali())
                 .stato(request.stato())
+                .isTemplate(request.template())
                 .build();
 
         applicaGiorni(scheda, request.giorni());
 
-        SchedaAllenamentoEntity salvata = schedaRepository.save(scheda);
-        return toResponse(salvata);
+        return toResponse(schedaRepository.save(scheda));
     }
+
 
     @Transactional
     public SchedaAllenamentoResponse aggiornaScheda(Long id, SchedaAllenamentoRequest request) {
@@ -68,6 +76,62 @@ public class SchedaAllenamentoService {
         applicaGiorni(scheda, request.giorni());
 
         return toResponse(schedaRepository.save(scheda));
+    }
+
+    @Transactional
+    public SchedaAllenamentoResponse duplicaScheda(Long sorgenteId, DuplicaSchedaRequest request) {
+        SchedaAllenamentoEntity sorgente = schedaRepository.findById(sorgenteId)
+                .orElseThrow(() -> new ResourceNotFoundException("Scheda non trovata: " + sorgenteId));
+
+        ClienteEntity clienteDestinazione;
+        if (request.clienteId() != null) {
+            clienteDestinazione = clienteRepository.findById(request.clienteId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Cliente non trovato: " + request.clienteId()));
+        } else if (sorgente.getCliente() != null) {
+            clienteDestinazione = sorgente.getCliente();
+        } else {
+            throw new IllegalArgumentException("clienteId obbligatorio: la scheda sorgente e' un template");
+        }
+
+        SchedaAllenamentoEntity copia = SchedaAllenamentoEntity.builder()
+                .cliente(clienteDestinazione)
+                .nome(request.nome() != null ? request.nome() : sorgente.getNome() + " (copia)")
+                .noteGenerali(sorgente.getNoteGenerali())
+                .stato(StatoScheda.ATTIVA)
+                .isTemplate(false)
+                .build();
+        // dataInizio/dataFine intenzionalmente non copiate: sono specifiche del periodo,
+        // l'admin le imposta con un successivo PUT sulla nuova scheda.
+
+        for (GiornoAllenamentoEntity giornoOrig : sorgente.getGiorni()) {
+            GiornoAllenamentoEntity giornoCopia = GiornoAllenamentoEntity.builder()
+                    .scheda(copia)
+                    .nomeGiorno(giornoOrig.getNomeGiorno())
+                    .giornoSettimana(giornoOrig.getGiornoSettimana())
+                    .build();
+
+            for (EsercizioGiornoEntity esOrig : giornoOrig.getEsercizi()) {
+                EsercizioGiornoEntity esCopia = EsercizioGiornoEntity.builder()
+                        .giorno(giornoCopia)
+                        .esercizio(esOrig.getEsercizio())
+                        .ordine(esOrig.getOrdine())
+                        .serie(esOrig.getSerie())
+                        .ripetizioni(esOrig.getRipetizioni())
+                        .caricoKg(esOrig.getCaricoKg())
+                        .tempoRiposoSecondi(esOrig.getTempoRiposoSecondi())
+                        .noteAdmin(esOrig.getNoteAdmin())
+                        .build();
+                giornoCopia.getEsercizi().add(esCopia);
+            }
+
+            copia.getGiorni().add(giornoCopia);
+        }
+
+        return toResponse(schedaRepository.save(copia));
+    }
+
+    public PageResponse<SchedaAllenamentoSummary> listaTemplate(Pageable pageable) {
+        return PageResponse.from(schedaRepository.findByIsTemplateTrue(pageable).map(this::toSummary));
     }
 
     @Transactional(readOnly = true)
@@ -121,6 +185,8 @@ public class SchedaAllenamentoService {
                             .caricoKg(esReq.caricoKg())
                             .tempoRiposoSecondi(esReq.tempoRiposoSecondi())
                             .noteAdmin(esReq.noteAdmin())
+                            .progressioneAutomatica(esReq.progressioneAutomatica())
+                            .incrementoKg(esReq.incrementoKg())
                             .build();
 
                     giorno.getEsercizi().add(esGiorno);
@@ -147,7 +213,9 @@ public class SchedaAllenamentoService {
                                         e.getRipetizioni(),
                                         e.getCaricoKg(),
                                         e.getTempoRiposoSecondi(),
-                                        e.getNoteAdmin()
+                                        e.getNoteAdmin(),
+                                        e.isProgressioneAutomatica(),
+                                        e.getIncrementoKg()
                                 ))
                                 .toList()
                 ))
@@ -161,13 +229,14 @@ public class SchedaAllenamentoService {
                 scheda.getDataFine(),
                 scheda.getNoteGenerali(),
                 scheda.getStato(),
+                scheda.isTemplate(),
                 giorni
         );
     }
 
     private SchedaAllenamentoSummary toSummary(SchedaAllenamentoEntity scheda) {
         return new SchedaAllenamentoSummary(
-                scheda.getId(), scheda.getNome(), scheda.getDataInizio(), scheda.getDataFine(), scheda.getStato()
+                scheda.getId(), scheda.getNome(), scheda.getDataInizio(), scheda.getDataFine(), scheda.getStato(), scheda.isTemplate()
         );
     }
 }

@@ -11,6 +11,8 @@ public record EsercizioGiornoResponse(
         String ripetizioni,
         BigDecimal caricoKg,
         Integer tempoRiposoSecondi,
-        String noteAdmin
+        String noteAdmin,
+        boolean progressioneAutomatica,
+        BigDecimal incrementoKg
 ) {
 }

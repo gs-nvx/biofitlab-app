@@ -25,6 +25,8 @@ public class PianoAlimentareController {
         this.pianoService = pianoService;
     }
 
+    // --- ADMIN ---
+
     @PostMapping
     public ResponseEntity<PianoAlimentareResponse> creaPiano(@Valid @RequestBody PianoAlimentareRequest request) {
         log.info("chiamata POST ../api/v1/diete/piani a creaPiano ricevuta");
@@ -51,6 +53,8 @@ public class PianoAlimentareController {
         log.info("chiamata GET ../api/v1/diete/piani/cliente/{clienteId} a listaPianiCliente ricevuta per cliente: {}", clienteId);
         return ResponseEntity.ok(pianoService.listaPianiCliente(clienteId, pageable));
     }
+
+    // --- CLIENTE ---
 
     @GetMapping("/me/corrente")
     public ResponseEntity<PianoAlimentareResponse> getPianoCorrente(Authentication authentication) {
