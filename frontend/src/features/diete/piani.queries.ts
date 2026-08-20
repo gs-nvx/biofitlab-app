@@ -2,17 +2,20 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   fetchPianiByCliente,
+  fetchPianiTemplate,
   fetchPiano,
   createPiano,
   updatePiano,
+  duplicaPiano,
   type PianiListParams,
 } from '../../api/diete.api';
-import type { PianoAlimentareRequest } from '../../types/diete';
+import type { PianoAlimentareRequest, PianoDuplicaRequest } from '../../types/diete';
 
 export const pianiKeys = {
   all: ['piani-alimentari'] as const,
   listByCliente: (clienteId: number, params: PianiListParams) =>
     [...pianiKeys.all, 'list', clienteId, params] as const,
+  template: (params: PianiListParams) => [...pianiKeys.all, 'template', params] as const,
   detail: (id: number) => [...pianiKeys.all, 'detail', id] as const,
 };
 
@@ -22,6 +25,14 @@ export function usePianiByCliente(clienteId: number, params: PianiListParams) {
     queryFn: () => fetchPianiByCliente(clienteId, params),
     placeholderData: (previousData) => previousData,
     enabled: Number.isFinite(clienteId),
+  });
+}
+
+export function usePianiTemplate(params: PianiListParams) {
+  return useQuery({
+    queryKey: pianiKeys.template(params),
+    queryFn: () => fetchPianiTemplate(params),
+    placeholderData: (previousData) => previousData,
   });
 }
 
@@ -49,5 +60,13 @@ export function useUpdatePiano() {
       queryClient.invalidateQueries({ queryKey: pianiKeys.all });
       queryClient.invalidateQueries({ queryKey: pianiKeys.detail(variables.id) });
     },
+  });
+}
+
+export function useDuplicaPiano() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: PianoDuplicaRequest }) => duplicaPiano(id, payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: pianiKeys.all }),
   });
 }

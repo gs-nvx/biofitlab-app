@@ -1,7 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { fetchClienti, fetchCliente, createCliente, type ClientiListParams } from '../../api/clienti.api';
-import type { CreateClienteRequest } from '../../types/clienti';
+import {
+  fetchClienti,
+  fetchCliente,
+  createCliente,
+  updateCliente,
+  type ClientiListParams,
+} from '../../api/clienti.api';
+import type { CreateClienteRequest, UpdateClienteRequest } from '../../types/clienti';
 
 export const clientiKeys = {
   all: ['clienti'] as const,
@@ -32,6 +38,18 @@ export function useCreateCliente() {
     mutationFn: (payload: CreateClienteRequest) => createCliente(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: clientiKeys.all });
+    },
+  });
+}
+
+export function useUpdateCliente() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: UpdateClienteRequest }) => updateCliente(id, payload),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: clientiKeys.all });
+      queryClient.invalidateQueries({ queryKey: clientiKeys.detail(variables.id) });
     },
   });
 }

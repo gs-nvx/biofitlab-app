@@ -1,21 +1,38 @@
 import { useState } from 'react';
-import { Table, Button, Group, Title, Pagination, Loader, Alert, Stack, ActionIcon, Text } from '@mantine/core';
+import { Table, Button, Group, Title, Pagination, Loader, Alert, Stack, ActionIcon, Text, TextInput, Select } from '@mantine/core';
+import { useDebouncedValue } from '@mantine/hooks';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 
-import { useEserciziList, useDeleteEsercizio } from '../../features/allenamenti/esercizi.queries';
+import { useEserciziList, useDeleteEsercizio, useGruppiMuscolari } from '../../features/allenamenti/esercizi.queries';
 import { EsercizioFormModal } from '../../features/allenamenti/EsercizioFormModal';
 import { EsercizioVideoButton } from '../../features/allenamenti/EsercizioVideoButton';
-import type { EsercizioResponse } from '../../types/allenamenti';
+import type { EsercizioResponse, GruppoMuscolare } from '../../types/allenamenti';
 
 const PAGE_SIZE = 20;
 
 export function EserciziListPage() {
   const [page, setPage] = useState(0);
+  const [nome, setNome] = useState('');
+  const [attrezzatura, setAttrezzatura] = useState('');
+  const [gruppoMuscolare, setGruppoMuscolare] = useState<GruppoMuscolare | null>(null);
+  const [nomeDebounced] = useDebouncedValue(nome, 300);
+  const [attrezzaturaDebounced] = useDebouncedValue(attrezzatura, 300);
+
   const [modalOpened, setModalOpened] = useState(false);
   const [editingEsercizio, setEditingEsercizio] = useState<EsercizioResponse | null>(null);
 
-  const { data, isLoading, isError } = useEserciziList({ page, size: PAGE_SIZE });
+  const { data: gruppiMuscolari } = useGruppiMuscolari();
+  const gruppoOptions = (gruppiMuscolari ?? []).map((g) => ({ value: g, label: g }));
+
+  const { data, isLoading, isError } = useEserciziList({
+    page,
+    size: PAGE_SIZE,
+    nome: nomeDebounced || undefined,
+    attrezzatura: attrezzaturaDebounced || undefined,
+    gruppoMuscolare: gruppoMuscolare ?? undefined,
+  });
+
   const deleteEsercizio = useDeleteEsercizio();
 
   function handleCreate() {
@@ -39,7 +56,7 @@ export function EserciziListPage() {
           await deleteEsercizio.mutateAsync(esercizio.id);
           notifications.show({ color: 'green', message: 'Esercizio eliminato' });
         } catch {
-          notifications.show({ color: 'red', message: 'Errore nell\'eliminazione' });
+          notifications.show({ color: 'red', message: "Errore nell'eliminazione" });
         }
       },
     });
@@ -50,6 +67,36 @@ export function EserciziListPage() {
       <Group justify="space-between">
         <Title order={2}>Libreria esercizi</Title>
         <Button onClick={handleCreate}>Nuovo esercizio</Button>
+      </Group>
+
+      <Group>
+        <TextInput
+          placeholder="Cerca per nome"
+          value={nome}
+          onChange={(e) => {
+            setNome(e.currentTarget.value);
+            setPage(0);
+          }}
+        />
+        <Select
+          placeholder="Gruppo muscolare"
+          data={gruppoOptions}
+          value={gruppoMuscolare}
+          onChange={(value) => {
+            setGruppoMuscolare(value as GruppoMuscolare | null);
+            setPage(0);
+          }}
+          clearable
+          w={200}
+        />
+        <TextInput
+          placeholder="Cerca per attrezzatura"
+          value={attrezzatura}
+          onChange={(e) => {
+            setAttrezzatura(e.currentTarget.value);
+            setPage(0);
+          }}
+        />
       </Group>
 
       {isLoading && <Loader />}
@@ -91,7 +138,7 @@ export function EserciziListPage() {
             </Table.Tbody>
           </Table>
 
-          {data.content.length === 0 && <Alert variant="light">Nessun esercizio presente.</Alert>}
+          {data.content.length === 0 && <Alert variant="light">Nessun esercizio trovato.</Alert>}
 
           <Group justify="center" mt="md">
             <Pagination total={data.totalPages} value={page + 1} onChange={(newPage) => setPage(newPage - 1)} />

@@ -3,20 +3,30 @@ import type { PageResponse } from '../types/common';
 import type {
   EsercizioResponse,
   EsercizioRequest,
+  GruppoMuscolare,
   SchedaAllenamentoRequest,
   SchedaAllenamentoResponse,
   SchedaAllenamentoSummary,
+  SchedaDuplicaRequest,
 } from '../types/allenamenti';
 
 export interface EserciziListParams {
   page: number;
   size: number;
+  nome?: string;
+  gruppoMuscolare?: GruppoMuscolare;
+  attrezzatura?: string;
 }
 
 export async function fetchEsercizi(params: EserciziListParams): Promise<PageResponse<EsercizioResponse>> {
   const { data } = await httpClient.get<PageResponse<EsercizioResponse>>('/api/v1/allenamenti/esercizi', {
     params,
   });
+  return data;
+}
+
+export async function fetchGruppiMuscolari(): Promise<GruppoMuscolare[]> {
+  const { data } = await httpClient.get<GruppoMuscolare[]>('/api/v1/allenamenti/esercizi/gruppi-muscolari');
   return data;
 }
 
@@ -65,6 +75,16 @@ export async function fetchSchedeByCliente(
   return data;
 }
 
+export async function fetchSchedeTemplate(
+  params: SchedeListParams,
+): Promise<PageResponse<SchedaAllenamentoSummary>> {
+  const { data } = await httpClient.get<PageResponse<SchedaAllenamentoSummary>>(
+    '/api/v1/allenamenti/schede/template',
+    { params },
+  );
+  return data;
+}
+
 export async function fetchScheda(id: number): Promise<SchedaAllenamentoResponse> {
   const { data } = await httpClient.get<SchedaAllenamentoResponse>(`/api/v1/allenamenti/schede/${id}`);
   return data;
@@ -80,5 +100,16 @@ export async function updateScheda(
   payload: SchedaAllenamentoRequest,
 ): Promise<SchedaAllenamentoResponse> {
   const { data } = await httpClient.put<SchedaAllenamentoResponse>(`/api/v1/allenamenti/schede/${id}`, payload);
+  return data;
+}
+
+export async function duplicaScheda(
+  id: number,
+  payload: SchedaDuplicaRequest,
+): Promise<SchedaAllenamentoResponse> {
+  const { data } = await httpClient.post<SchedaAllenamentoResponse>(
+    `/api/v1/allenamenti/schede/${id}/duplica`,
+    payload,
+  );
   return data;
 }

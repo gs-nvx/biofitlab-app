@@ -9,10 +9,22 @@ export type GiornoSettimana =
 
 export type StatoScheda = 'ATTIVA' | 'CONCLUSA';
 
+export type GruppoMuscolare =
+  | 'PETTO'
+  | 'SCHIENA'
+  | 'SPALLE'
+  | 'BICIPITI'
+  | 'TRICIPITI'
+  | 'GAMBE'
+  | 'GLUTEI'
+  | 'ADDOME'
+  | 'CARDIO'
+  | 'FULL_BODY';
+
 export interface EsercizioResponse {
   id: number;
   nome: string;
-  gruppoMuscolare: string | null;
+  gruppoMuscolare: GruppoMuscolare | null;
   descrizione: string | null;
   videoDisponibile: boolean;
   attrezzaturaRichiesta: string | null;
@@ -20,7 +32,7 @@ export interface EsercizioResponse {
 
 export interface EsercizioRequest {
   nome: string;
-  gruppoMuscolare?: string;
+  gruppoMuscolare?: GruppoMuscolare;
   descrizione?: string;
   attrezzaturaRichiesta?: string;
 }
@@ -30,9 +42,11 @@ export interface EsercizioGiornoRequest {
   ordine: number;
   serie: number;
   ripetizioni: number;
-  caricoKg?: number;
-  tempoRiposoSecondi?: number;
+  caricoKg?: number | null;
+  tempoRiposoSecondi?: number | null;
   noteAdmin?: string;
+  progressioneAutomatica: boolean;
+  incrementoKg?: number | null;
 }
 
 export interface EsercizioGiornoResponse extends EsercizioGiornoRequest {
@@ -52,12 +66,13 @@ export interface GiornoAllenamentoResponse extends Omit<GiornoAllenamentoRequest
 }
 
 export interface SchedaAllenamentoRequest {
-  clienteId: number;
+  clienteId: number | null;
   nome: string;
   dataInizio: string;
   dataFine: string | null;
   noteGenerali?: string;
   stato: StatoScheda;
+  template: boolean;
   giorni: GiornoAllenamentoRequest[];
 }
 
@@ -72,6 +87,12 @@ export interface SchedaAllenamentoSummary {
   dataInizio: string;
   dataFine: string | null;
   stato: StatoScheda;
+  template: boolean;
+}
+
+export interface SchedaDuplicaRequest {
+  clienteId?: number;
+  nome?: string;
 }
 
 export const GIORNI_SETTIMANA: GiornoSettimana[] = [

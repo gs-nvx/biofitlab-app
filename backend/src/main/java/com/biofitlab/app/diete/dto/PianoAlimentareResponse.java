@@ -13,6 +13,7 @@ public record PianoAlimentareResponse(
         LocalDate dataFine,
         String noteGenerali,
         StatoPiano stato,
+        boolean template,
         List<GiornoPianoResponse> giorni
 ) {
 }

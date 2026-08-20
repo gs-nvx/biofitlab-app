@@ -8,12 +8,13 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record PianoAlimentareRequest(
-        @NotNull Long clienteId,
+        Long clienteId,
         @NotBlank String nome,
         LocalDate dataInizio,
         LocalDate dataFine,
         String noteGenerali,
         @NotNull StatoPiano stato,
+        boolean template,
         List<GiornoPianoRequest> giorni
 ) {
 }

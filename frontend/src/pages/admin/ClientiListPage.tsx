@@ -15,12 +15,11 @@ const statoColor: Record<StatoCliente, string> = {
 };
 
 export function ClientiListPage() {
+  const navigate = useNavigate();
   const [page, setPage] = useState(0);
   const [modalOpened, setModalOpened] = useState(false);
 
   const { data, isLoading, isError } = useClientiList({ page, size: PAGE_SIZE });
-
-  const navigate = useNavigate();
 
   return (
     <Stack>
@@ -58,11 +57,8 @@ export function ClientiListPage() {
                   </Table.Td>
                   <Table.Td>{cliente.dataInizioCollaborazione ?? '—'}</Table.Td>
                   <Table.Td>
-                    <Button variant="subtle" size="xs" onClick={() => navigate(`/admin/clienti/${cliente.id}/schede`)}>
-                      Schede
-                    </Button>
-                    <Button variant="subtle" size="xs" onClick={() => navigate(`/admin/clienti/${cliente.id}/piani`)}>
-                      Piani
+                    <Button variant="subtle" size="xs" onClick={() => navigate(`/admin/clienti/${cliente.id}`)}>
+                      Dettaglio
                     </Button>
                   </Table.Td>
                 </Table.Tr>

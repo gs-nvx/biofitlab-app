@@ -1,0 +1,24 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 034-piano-cliente-nullable
+      author: biofitlab
+      changes:
+        - dropNotNullConstraint:
+            tableName: piano_alimentare
+            columnName: cliente_id
+            columnDataType: bigint
+
+  - changeSet:
+      id: 035-piano-is-template
+      author: biofitlab
+      changes:
+        - addColumn:
+            tableName: piano_alimentare
+            columns:
+              - column:
+                  name: is_template
+                  type: tinyint(1)
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false

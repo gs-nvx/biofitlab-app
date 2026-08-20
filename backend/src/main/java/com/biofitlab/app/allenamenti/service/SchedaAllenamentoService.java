@@ -220,10 +220,13 @@ public class SchedaAllenamentoService {
                                 .toList()
                 ))
                 .toList();
+        Long clienteIdResponse = null;
+        if(scheda.getCliente()!=null)
+            clienteIdResponse = scheda.getCliente().getId();
 
         return new SchedaAllenamentoResponse(
                 scheda.getId(),
-                scheda.getCliente().getId(),
+                clienteIdResponse,
                 scheda.getNome(),
                 scheda.getDataInizio(),
                 scheda.getDataFine(),

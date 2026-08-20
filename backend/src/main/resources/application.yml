@@ -49,3 +49,11 @@ storage:
 app:
   cors:
     allowed-origins: http://localhost:5173
+
+professionista:
+  nome: ${PROFESSIONISTA_NOME:Nome Cognome}
+  indirizzo: ${PROFESSIONISTA_INDIRIZZO:Via Esempio 1, 00100 Roma (RM)}
+  codice-fiscale: ${PROFESSIONISTA_CF:123456789123}
+  partita-iva: ${PROFESSIONISTA_PIVA:1234567891231231}
+  pec: ${PROFESSIONISTA_PEC:}
+  iban: ${PROFESSIONISTA_IBAN:}

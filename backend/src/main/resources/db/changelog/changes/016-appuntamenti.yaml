@@ -1,0 +1,96 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: 036-create-disponibilita-settimanale
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: disponibilita_settimanale
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: giorno_settimana
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ora_inizio
+                  type: time
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ora_fine
+                  type: time
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 037-create-appuntamento
+      author: biofitlab
+      changes:
+        - createTable:
+            tableName: appuntamento
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: cliente_id
+                  type: bigint
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_appuntamento_cliente
+                    references: cliente(id)
+              - column:
+                  name: acquisto_pacchetto_id
+                  type: bigint
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_appuntamento_acquisto
+                    references: acquisto_pacchetto(id)
+              - column:
+                  name: tipo
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_ora_inizio
+                  type: datetime
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_ora_fine
+                  type: datetime
+                  constraints:
+                    nullable: false
+              - column:
+                  name: stato
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: note
+                  type: text
+
+  - changeSet:
+      id: 038-index-appuntamento-periodo
+      author: biofitlab
+      changes:
+        - createIndex:
+            indexName: idx_appuntamento_periodo
+            tableName: appuntamento
+            columns:
+              - column:
+                  name: data_ora_inizio
+              - column:
+                  name: data_ora_fine

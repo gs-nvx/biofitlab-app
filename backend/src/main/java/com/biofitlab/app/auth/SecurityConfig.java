@@ -88,6 +88,17 @@ public class SecurityConfig {
 
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
 
+                        .requestMatchers(HttpMethod.GET, "/api/v1/appuntamenti/disponibilita").authenticated()
+                        .requestMatchers("/api/v1/appuntamenti/disponibilita/**").hasRole(ADMIN)
+
+                        .requestMatchers("/api/v1/appuntamenti/me").authenticated()
+                        .requestMatchers("/api/v1/appuntamenti/finestre-libere").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/appuntamenti").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/appuntamenti/*/annulla").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/appuntamenti/**").hasRole(ADMIN)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/appuntamenti/*/completa").hasRole(ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/api/v1/appuntamenti").hasRole(ADMIN)
+
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())

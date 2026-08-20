@@ -9,6 +9,7 @@ public record PianoAlimentareSummary(
         String nome,
         LocalDate dataInizio,
         LocalDate dataFine,
-        StatoPiano stato
+        StatoPiano stato,
+        boolean template
 ) {
 }

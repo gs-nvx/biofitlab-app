@@ -1,6 +1,6 @@
 import { httpClient } from './httpClient';
 import type { PageResponse } from '../types/common';
-import type { ClienteResponse, CreateClienteRequest } from '../types/clienti';
+import type { ClienteResponse, CreateClienteRequest, UpdateClienteRequest } from '../types/clienti';
 
 export interface ClientiListParams {
   page: number;
@@ -21,5 +21,10 @@ export async function fetchCliente(id: number): Promise<ClienteResponse> {
 
 export async function createCliente(payload: CreateClienteRequest): Promise<ClienteResponse> {
   const { data } = await httpClient.post<ClienteResponse>('/api/v1/gestionale/clienti', payload);
+  return data;
+}
+
+export async function updateCliente(id: number, payload: UpdateClienteRequest): Promise<ClienteResponse> {
+  const { data } = await httpClient.put<ClienteResponse>(`/api/v1/gestionale/clienti/${id}`, payload);
   return data;
 }

@@ -26,7 +26,7 @@ public class PianoAlimentareEntity {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cliente_id", nullable = false)
+    @JoinColumn(name = "cliente_id")
     private ClienteEntity cliente;
 
     @Column(nullable = false, length = 150)
@@ -44,6 +44,10 @@ public class PianoAlimentareEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private StatoPiano stato;
+
+    @Column(name = "is_template", nullable = false)
+    @Builder.Default
+    private boolean isTemplate = false;
 
     @OneToMany(mappedBy = "piano", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id ASC")

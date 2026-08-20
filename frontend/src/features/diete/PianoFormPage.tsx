@@ -13,11 +13,12 @@ import { useAlimentiList } from './alimenti.queries';
 import type { PianoAlimentareRequest, StatoPiano } from '../../types/diete';
 
 export function PianoFormPage() {
-  const { clienteId, pianoId } = useParams<{ clienteId: string; pianoId?: string }>();
+  const { clienteId, pianoId } = useParams<{ clienteId?: string; pianoId?: string }>();
   const navigate = useNavigate();
-  const clienteIdNumber = Number(clienteId);
+  const clienteIdNumber = clienteId ? Number(clienteId) : undefined;
   const pianoIdNumber = pianoId ? Number(pianoId) : undefined;
   const isEditing = pianoIdNumber !== undefined;
+  const isTemplateMode = clienteIdNumber === undefined;
 
   const { data: pianoEsistente, isLoading: isLoadingPiano } = usePiano(pianoIdNumber);
   const { data: alimentiPage } = useAlimentiList({ page: 0, size: 200 });
@@ -82,7 +83,8 @@ export function PianoFormPage() {
 
   async function onSubmit(values: PianoFormValues) {
     const payload: PianoAlimentareRequest = {
-      clienteId: clienteIdNumber,
+      clienteId: isTemplateMode ? null : (clienteIdNumber as number),
+      template: isTemplateMode,
       nome: values.nome,
       dataInizio: values.dataInizio,
       dataFine: values.dataFine ?? null,
@@ -110,7 +112,7 @@ export function PianoFormPage() {
         await createPiano.mutateAsync(payload);
         notifications.show({ color: 'green', message: 'Piano creato' });
       }
-      navigate(`/admin/clienti/${clienteIdNumber}/piani`);
+      navigate(isTemplateMode ? '/admin/diete/template' : `/admin/clienti/${clienteIdNumber}/piani`);
     } catch {
       notifications.show({ color: 'red', message: 'Errore nel salvataggio del piano' });
     }
@@ -124,9 +126,21 @@ export function PianoFormPage() {
 
   return (
     <Stack>
-      <Title order={2}>{isEditing ? 'Modifica piano' : 'Nuovo piano'}</Title>
+      <Title order={2}>
+        {isTemplateMode
+          ? isEditing
+            ? 'Modifica template'
+            : 'Nuovo template'
+          : isEditing
+            ? 'Modifica piano'
+            : 'Nuovo piano'}
+      </Title>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form
+        onSubmit={handleSubmit(onSubmit, (formErrors) => {
+          console.error('Validazione fallita:', formErrors);
+        })}
+      >
         <Stack>
           <Group grow>
             <TextInput label="Nome piano" error={errors.nome?.message} {...register('nome')} />
@@ -207,7 +221,7 @@ export function PianoFormPage() {
               Annulla
             </Button>
             <Button type="submit" loading={isPending}>
-              {isEditing ? 'Salva modifiche' : 'Crea piano'}
+              {isEditing ? 'Salva modifiche' : isTemplateMode ? 'Crea template' : 'Crea piano'}
             </Button>
           </Group>
         </Stack>

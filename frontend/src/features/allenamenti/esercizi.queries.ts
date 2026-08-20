@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   fetchEsercizi,
+  fetchGruppiMuscolari,
   createEsercizio,
   updateEsercizio,
   deleteEsercizio,
@@ -13,6 +14,7 @@ import type { EsercizioRequest } from '../../types/allenamenti';
 export const eserciziKeys = {
   all: ['esercizi'] as const,
   list: (params: EserciziListParams) => [...eserciziKeys.all, 'list', params] as const,
+  gruppiMuscolari: ['gruppi-muscolari'] as const,
 };
 
 export function useEserciziList(params: EserciziListParams) {
@@ -20,6 +22,14 @@ export function useEserciziList(params: EserciziListParams) {
     queryKey: eserciziKeys.list(params),
     queryFn: () => fetchEsercizi(params),
     placeholderData: (previousData) => previousData,
+  });
+}
+
+export function useGruppiMuscolari() {
+  return useQuery({
+    queryKey: eserciziKeys.gruppiMuscolari,
+    queryFn: fetchGruppiMuscolari,
+    staleTime: 60 * 60_000,
   });
 }
 

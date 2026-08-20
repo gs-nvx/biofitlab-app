@@ -2,17 +2,20 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   fetchSchedeByCliente,
+  fetchSchedeTemplate,
   fetchScheda,
   createScheda,
   updateScheda,
+  duplicaScheda,
   type SchedeListParams,
 } from '../../api/allenamenti.api';
-import type { SchedaAllenamentoRequest } from '../../types/allenamenti';
+import type { SchedaAllenamentoRequest, SchedaDuplicaRequest } from '../../types/allenamenti';
 
 export const schedeKeys = {
   all: ['schede'] as const,
   listByCliente: (clienteId: number, params: SchedeListParams) =>
     [...schedeKeys.all, 'list', clienteId, params] as const,
+  template: (params: SchedeListParams) => [...schedeKeys.all, 'template', params] as const,
   detail: (id: number) => [...schedeKeys.all, 'detail', id] as const,
 };
 
@@ -22,6 +25,14 @@ export function useSchedeByCliente(clienteId: number, params: SchedeListParams) 
     queryFn: () => fetchSchedeByCliente(clienteId, params),
     placeholderData: (previousData) => previousData,
     enabled: Number.isFinite(clienteId),
+  });
+}
+
+export function useSchedeTemplate(params: SchedeListParams) {
+  return useQuery({
+    queryKey: schedeKeys.template(params),
+    queryFn: () => fetchSchedeTemplate(params),
+    placeholderData: (previousData) => previousData,
   });
 }
 
@@ -50,5 +61,13 @@ export function useUpdateScheda() {
       queryClient.invalidateQueries({ queryKey: schedeKeys.all });
       queryClient.invalidateQueries({ queryKey: schedeKeys.detail(variables.id) });
     },
+  });
+}
+
+export function useDuplicaScheda() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: SchedaDuplicaRequest }) => duplicaScheda(id, payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: schedeKeys.all }),
   });
 }

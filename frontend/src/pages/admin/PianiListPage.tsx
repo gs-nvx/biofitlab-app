@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Table, Button, Group, Title, Pagination, Loader, Alert, Stack, Badge } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 
-import { usePianiByCliente } from '../../features/diete/piani.queries';
+import { usePianiByCliente, useDuplicaPiano } from '../../features/diete/piani.queries';
+import { SceglieTemplatePianoModal } from '../../features/diete/SceglieTemplatePianoModal';
 import type { StatoPiano } from '../../types/diete';
 
 const PAGE_SIZE = 10;
@@ -17,14 +19,31 @@ export function PianiListPage() {
   const clienteIdNumber = Number(clienteId);
   const navigate = useNavigate();
   const [page, setPage] = useState(0);
+  const [templateModalOpened, setTemplateModalOpened] = useState(false);
 
   const { data, isLoading, isError } = usePianiByCliente(clienteIdNumber, { page, size: PAGE_SIZE });
+  const duplicaPiano = useDuplicaPiano();
+
+  async function handleDuplica(pianoId: number) {
+    try {
+      const nuovo = await duplicaPiano.mutateAsync({ id: pianoId, payload: {} });
+      notifications.show({ color: 'green', message: 'Piano duplicato' });
+      navigate(`/admin/clienti/${clienteIdNumber}/piani/${nuovo.id}/modifica`);
+    } catch {
+      notifications.show({ color: 'red', message: 'Errore nella duplicazione' });
+    }
+  }
 
   return (
     <Stack>
       <Group justify="space-between">
         <Title order={2}>Piani alimentari</Title>
-        <Button onClick={() => navigate(`/admin/clienti/${clienteIdNumber}/piani/nuovo`)}>Nuovo piano</Button>
+        <Group>
+          <Button variant="light" onClick={() => setTemplateModalOpened(true)}>
+            Da template
+          </Button>
+          <Button onClick={() => navigate(`/admin/clienti/${clienteIdNumber}/piani/nuovo`)}>Nuovo piano</Button>
+        </Group>
       </Group>
 
       {isLoading && <Loader />}
@@ -54,13 +73,18 @@ export function PianiListPage() {
                     </Badge>
                   </Table.Td>
                   <Table.Td>
-                    <Button
-                      variant="subtle"
-                      size="xs"
-                      onClick={() => navigate(`/admin/clienti/${clienteIdNumber}/piani/${piano.id}/modifica`)}
-                    >
-                      Apri
-                    </Button>
+                    <Group gap="xs">
+                      <Button
+                        variant="subtle"
+                        size="xs"
+                        onClick={() => navigate(`/admin/clienti/${clienteIdNumber}/piani/${piano.id}/modifica`)}
+                      >
+                        Apri
+                      </Button>
+                      <Button variant="subtle" size="xs" onClick={() => handleDuplica(piano.id)}>
+                        Duplica
+                      </Button>
+                    </Group>
                   </Table.Td>
                 </Table.Tr>
               ))}
@@ -74,6 +98,12 @@ export function PianiListPage() {
           </Group>
         </>
       )}
+
+      <SceglieTemplatePianoModal
+        opened={templateModalOpened}
+        onClose={() => setTemplateModalOpened(false)}
+        clienteId={clienteIdNumber}
+      />
     </Stack>
   );
 }

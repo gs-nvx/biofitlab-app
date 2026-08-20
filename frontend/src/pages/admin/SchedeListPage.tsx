@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Table, Button, Group, Title, Pagination, Loader, Alert, Stack, Badge } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 
-import { useSchedeByCliente } from '../../features/allenamenti/schede.queries';
+import { useSchedeByCliente, useDuplicaScheda } from '../../features/allenamenti/schede.queries';
+import { SceglieTemplateModal } from '../../features/allenamenti/SceglieTemplateModal';
 import type { StatoScheda } from '../../types/allenamenti';
 
 const PAGE_SIZE = 10;
@@ -17,14 +19,31 @@ export function SchedeListPage() {
   const clienteIdNumber = Number(clienteId);
   const navigate = useNavigate();
   const [page, setPage] = useState(0);
+  const [templateModalOpened, setTemplateModalOpened] = useState(false);
 
   const { data, isLoading, isError } = useSchedeByCliente(clienteIdNumber, { page, size: PAGE_SIZE });
+  const duplicaScheda = useDuplicaScheda();
+
+  async function handleDuplica(schedaId: number) {
+    try {
+      const nuova = await duplicaScheda.mutateAsync({ id: schedaId, payload: {} });
+      notifications.show({ color: 'green', message: 'Scheda duplicata' });
+      navigate(`/admin/clienti/${clienteIdNumber}/schede/${nuova.id}/modifica`);
+    } catch {
+      notifications.show({ color: 'red', message: 'Errore nella duplicazione' });
+    }
+  }
 
   return (
     <Stack>
       <Group justify="space-between">
         <Title order={2}>Schede allenamento</Title>
-        <Button onClick={() => navigate(`/admin/clienti/${clienteIdNumber}/schede/nuova`)}>Nuova scheda</Button>
+        <Group>
+          <Button variant="light" onClick={() => setTemplateModalOpened(true)}>
+            Da template
+          </Button>
+          <Button onClick={() => navigate(`/admin/clienti/${clienteIdNumber}/schede/nuova`)}>Nuova scheda</Button>
+        </Group>
       </Group>
 
       {isLoading && <Loader />}
@@ -54,13 +73,18 @@ export function SchedeListPage() {
                     </Badge>
                   </Table.Td>
                   <Table.Td>
-                    <Button
-                      variant="subtle"
-                      size="xs"
-                      onClick={() => navigate(`/admin/clienti/${clienteIdNumber}/schede/${scheda.id}/modifica`)}
-                    >
-                      Apri
-                    </Button>
+                    <Group gap="xs">
+                      <Button
+                        variant="subtle"
+                        size="xs"
+                        onClick={() => navigate(`/admin/clienti/${clienteIdNumber}/schede/${scheda.id}/modifica`)}
+                      >
+                        Apri
+                      </Button>
+                      <Button variant="subtle" size="xs" onClick={() => handleDuplica(scheda.id)}>
+                        Duplica
+                      </Button>
+                    </Group>
                   </Table.Td>
                 </Table.Tr>
               ))}
@@ -74,6 +98,12 @@ export function SchedeListPage() {
           </Group>
         </>
       )}
+
+      <SceglieTemplateModal
+        opened={templateModalOpened}
+        onClose={() => setTemplateModalOpened(false)}
+        clienteId={clienteIdNumber}
+      />
     </Stack>
   );
 }

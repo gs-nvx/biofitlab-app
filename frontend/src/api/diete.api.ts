@@ -8,6 +8,7 @@ import type {
   PianoAlimentareRequest,
   PianoAlimentareResponse,
   PianoAlimentareSummary,
+  PianoDuplicaRequest,
 } from '../types/diete';
 
 export async function fetchCategorie(): Promise<CategoriaAlimentoResponse[]> {
@@ -31,13 +32,14 @@ export async function updateCategoria(
 export interface AlimentiListParams {
   page: number;
   size: number;
+  nome?: string;
+  categoriaId?: number;
 }
 
 export async function fetchAlimenti(params: AlimentiListParams): Promise<PageResponse<AlimentoResponse>> {
   const { data } = await httpClient.get<PageResponse<AlimentoResponse>>('/api/v1/diete/alimenti', { params });
   return data;
 }
-
 export async function createAlimento(payload: AlimentoRequest): Promise<AlimentoResponse> {
   const { data } = await httpClient.post<AlimentoResponse>('/api/v1/diete/alimenti', payload);
   return data;
@@ -83,5 +85,20 @@ export async function updatePiano(
   payload: PianoAlimentareRequest,
 ): Promise<PianoAlimentareResponse> {
   const { data } = await httpClient.put<PianoAlimentareResponse>(`/api/v1/diete/piani/${id}`, payload);
+  return data;
+}
+
+export async function fetchPianiTemplate(params: PianiListParams): Promise<PageResponse<PianoAlimentareSummary>> {
+  const { data } = await httpClient.get<PageResponse<PianoAlimentareSummary>>('/api/v1/diete/piani/template', {
+    params,
+  });
+  return data;
+}
+
+export async function duplicaPiano(
+  id: number,
+  payload: PianoDuplicaRequest,
+): Promise<PianoAlimentareResponse> {
+  const { data } = await httpClient.post<PianoAlimentareResponse>(`/api/v1/diete/piani/${id}/duplica`, payload);
   return data;
 }

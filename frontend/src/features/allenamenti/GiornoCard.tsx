@@ -44,6 +44,8 @@ export function GiornoCard({
       caricoKg: undefined,
       tempoRiposoSecondi: undefined,
       noteAdmin: '',
+      progressioneAutomatica: false,
+      incrementoKg: undefined,
     });
   }
 

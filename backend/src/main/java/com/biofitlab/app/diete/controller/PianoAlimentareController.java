@@ -1,6 +1,7 @@
 package com.biofitlab.app.diete.controller;
 
 import com.biofitlab.app.common.PageResponse;
+import com.biofitlab.app.diete.dto.DuplicaPianoRequest;
 import com.biofitlab.app.diete.service.PianoAlimentareService;
 import com.biofitlab.app.diete.dto.PianoAlimentareRequest;
 import com.biofitlab.app.diete.dto.PianoAlimentareResponse;
@@ -52,6 +53,19 @@ public class PianoAlimentareController {
             @PageableDefault(size = 10, sort = "dataInizio") Pageable pageable) {
         log.info("chiamata GET ../api/v1/diete/piani/cliente/{clienteId} a listaPianiCliente ricevuta per cliente: {}", clienteId);
         return ResponseEntity.ok(pianoService.listaPianiCliente(clienteId, pageable));
+    }
+
+    @GetMapping("/template")
+    public ResponseEntity<PageResponse<PianoAlimentareSummary>> listaTemplate(
+            @PageableDefault(size = 20, sort = "nome") Pageable pageable) {
+        return ResponseEntity.ok(pianoService.listaTemplate(pageable));
+    }
+
+    @PostMapping("/{id}/duplica")
+    public ResponseEntity<PianoAlimentareResponse> duplicaPiano(
+            @PathVariable Long id,
+            @RequestBody DuplicaPianoRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(pianoService.duplicaPiano(id, request));
     }
 
     // --- CLIENTE ---

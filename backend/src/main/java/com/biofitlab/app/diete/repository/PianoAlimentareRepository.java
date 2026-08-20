@@ -19,4 +19,7 @@ public interface PianoAlimentareRepository extends JpaRepository<PianoAlimentare
             ORDER BY p.dataInizio DESC
             """)
     Optional<PianoAlimentareEntity> findCorrenteByClienteId(@Param("clienteId") Long clienteId);
+
+
+    Page<PianoAlimentareEntity> findByIsTemplateTrue(Pageable pageable);
 }

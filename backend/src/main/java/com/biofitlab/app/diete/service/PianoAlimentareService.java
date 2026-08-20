@@ -17,6 +17,8 @@ import java.util.List;
 @Service
 public class PianoAlimentareService {
 
+    private static final String PIANO_NON_TROVATO = "Piano non trovato: ";
+
     private final PianoAlimentareRepository pianoRepository;
     private final ClienteRepository clienteRepository;
     private final AlimentoRepository alimentoRepository;
@@ -31,8 +33,18 @@ public class PianoAlimentareService {
 
     @Transactional
     public PianoAlimentareResponse creaPiano(PianoAlimentareRequest request) {
-        ClienteEntity cliente = clienteRepository.findById(request.clienteId())
-                .orElseThrow(() -> new ResourceNotFoundException("Cliente non trovato: " + request.clienteId()));
+        ClienteEntity cliente = null;
+        if (request.template()) {
+            if (request.clienteId() != null) {
+                throw new IllegalArgumentException("Un template non puo' essere associato a un cliente");
+            }
+        } else {
+            if (request.clienteId() == null) {
+                throw new IllegalArgumentException("clienteId obbligatorio per un piano non-template");
+            }
+            cliente = clienteRepository.findById(request.clienteId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Cliente non trovato: " + request.clienteId()));
+        }
 
         PianoAlimentareEntity piano = PianoAlimentareEntity.builder()
                 .cliente(cliente)
@@ -41,6 +53,7 @@ public class PianoAlimentareService {
                 .dataFine(request.dataFine())
                 .noteGenerali(request.noteGenerali())
                 .stato(request.stato())
+                .isTemplate(request.template())
                 .build();
 
         applicaGiorni(piano, request.giorni());
@@ -49,9 +62,70 @@ public class PianoAlimentareService {
     }
 
     @Transactional
+    public PianoAlimentareResponse duplicaPiano(Long sorgenteId, DuplicaPianoRequest request) {
+        PianoAlimentareEntity sorgente = pianoRepository.findById(sorgenteId)
+                .orElseThrow(() -> new ResourceNotFoundException(PIANO_NON_TROVATO + sorgenteId));
+
+        ClienteEntity clienteDestinazione;
+        if (request.clienteId() != null) {
+            clienteDestinazione = clienteRepository.findById(request.clienteId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Cliente non trovato: " + request.clienteId()));
+        } else if (sorgente.getCliente() != null) {
+            clienteDestinazione = sorgente.getCliente();
+        } else {
+            throw new IllegalArgumentException("clienteId obbligatorio: il piano sorgente e' un template");
+        }
+
+        PianoAlimentareEntity copia = PianoAlimentareEntity.builder()
+                .cliente(clienteDestinazione)
+                .nome(request.nome() != null ? request.nome() : sorgente.getNome() + " (copia)")
+                .noteGenerali(sorgente.getNoteGenerali())
+                .stato(StatoPiano.ATTIVO)
+                .isTemplate(false)
+                .build();
+        // dataInizio/dataFine intenzionalmente non copiate, come per le schede allenamento:
+        // sono specifiche del periodo, l'admin le imposta con un successivo PUT.
+
+        for (GiornoPianoEntity giornoOrig : sorgente.getGiorni()) {
+            GiornoPianoEntity giornoCopia = GiornoPianoEntity.builder()
+                    .piano(copia)
+                    .giornoSettimana(giornoOrig.getGiornoSettimana())
+                    .noteGiorno(giornoOrig.getNoteGiorno())
+                    .build();
+
+            for (PastoEntity pastoOrig : giornoOrig.getPasti()) {
+                PastoEntity pastoCopia = PastoEntity.builder()
+                        .giorno(giornoCopia)
+                        .tipoPasto(pastoOrig.getTipoPasto())
+                        .ordine(pastoOrig.getOrdine())
+                        .build();
+
+                for (PastoAlimentoEntity paOrig : pastoOrig.getAlimenti()) {
+                    PastoAlimentoEntity paCopia = PastoAlimentoEntity.builder()
+                            .pasto(pastoCopia)
+                            .alimento(paOrig.getAlimento())
+                            .quantita(paOrig.getQuantita())
+                            .build();
+                    pastoCopia.getAlimenti().add(paCopia);
+                }
+
+                giornoCopia.getPasti().add(pastoCopia);
+            }
+
+            copia.getGiorni().add(giornoCopia);
+        }
+
+        return toResponse(pianoRepository.save(copia));
+    }
+
+    public PageResponse<PianoAlimentareSummary> listaTemplate(Pageable pageable) {
+        return PageResponse.from(pianoRepository.findByIsTemplateTrue(pageable).map(this::toSummary));
+    }
+
+    @Transactional
     public PianoAlimentareResponse aggiornaPiano(Long id, PianoAlimentareRequest request) {
         PianoAlimentareEntity piano = pianoRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Piano non trovato: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(PIANO_NON_TROVATO + id));
 
         piano.setNome(request.nome());
         piano.setDataInizio(request.dataInizio());
@@ -69,7 +143,7 @@ public class PianoAlimentareService {
     @Transactional(readOnly = true)
     public PianoAlimentareResponse getPiano(Long id) {
         PianoAlimentareEntity piano = pianoRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Piano non trovato: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(PIANO_NON_TROVATO + id));
         return toResponse(piano);
     }
 
@@ -158,16 +232,20 @@ public class PianoAlimentareService {
                 ))
                 .toList();
 
+        Long clienteIdResponse = null;
+        if (piano.getCliente() != null)
+            clienteIdResponse = piano.getCliente().getId();
+
         return new PianoAlimentareResponse(
-                piano.getId(), piano.getCliente().getId(), piano.getNome(),
+                piano.getId(), clienteIdResponse, piano.getNome(),
                 piano.getDataInizio(), piano.getDataFine(), piano.getNoteGenerali(),
-                piano.getStato(), giorni
+                piano.getStato(), piano.isTemplate(), giorni
         );
     }
 
     private PianoAlimentareSummary toSummary(PianoAlimentareEntity piano) {
         return new PianoAlimentareSummary(
-                piano.getId(), piano.getNome(), piano.getDataInizio(), piano.getDataFine(), piano.getStato()
+                piano.getId(), piano.getNome(), piano.getDataInizio(), piano.getDataFine(), piano.getStato(), piano.isTemplate()
         );
     }
 }

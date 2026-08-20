@@ -76,12 +76,13 @@ export interface GiornoPianoResponse extends Omit<GiornoPianoRequest, 'pasti'> {
 }
 
 export interface PianoAlimentareRequest {
-  clienteId: number;
+  clienteId: number | null;
   nome: string;
   dataInizio: string;
   dataFine: string | null;
   noteGenerali?: string;
   stato: StatoPiano;
+  template: boolean;
   giorni: GiornoPianoRequest[];
 }
 
@@ -96,6 +97,12 @@ export interface PianoAlimentareSummary {
   dataInizio: string;
   dataFine: string | null;
   stato: StatoPiano;
+  template: boolean;
+}
+
+export interface PianoDuplicaRequest {
+  clienteId?: number;
+  nome?: string;
 }
 
 export const TIPI_PASTO: TipoPasto[] = ['COLAZIONE', 'PRANZO', 'CENA', 'SPUNTINO'];

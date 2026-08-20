@@ -13,11 +13,12 @@ import { useEserciziList } from './esercizi.queries';
 import type { SchedaAllenamentoRequest, StatoScheda } from '../../types/allenamenti';
 
 export function SchedaFormPage() {
-  const { clienteId, schedaId } = useParams<{ clienteId: string; schedaId?: string }>();
+  const { clienteId, schedaId } = useParams<{ clienteId?: string; schedaId?: string }>();
   const navigate = useNavigate();
-  const clienteIdNumber = Number(clienteId);
+  const clienteIdNumber = clienteId ? Number(clienteId) : undefined;
   const schedaIdNumber = schedaId ? Number(schedaId) : undefined;
   const isEditing = schedaIdNumber !== undefined;
+  const isTemplateMode = clienteIdNumber === undefined;
 
   const { data: schedaEsistente, isLoading: isLoadingScheda } = useScheda(schedaIdNumber);
   const { data: eserciziPage } = useEserciziList({ page: 0, size: 100 });
@@ -66,11 +67,13 @@ export function SchedaFormPage() {
           giornoSettimana: g.giornoSettimana,
           esercizi: g.esercizi.map((e) => ({
             esercizioId: e.esercizioId.toString(),
-            serie: e.serie,
-            ripetizioni: e.ripetizioni,
+            serie: e.serie ?? 1,
+            ripetizioni: e.ripetizioni ?? 1,
             caricoKg: e.caricoKg,
             tempoRiposoSecondi: e.tempoRiposoSecondi,
             noteAdmin: e.noteAdmin ?? '',
+            progressioneAutomatica: e.progressioneAutomatica ?? false,
+            incrementoKg: e.incrementoKg,
           })),
         })),
       });
@@ -83,7 +86,8 @@ export function SchedaFormPage() {
 
   async function onSubmit(values: SchedaFormValues) {
     const payload: SchedaAllenamentoRequest = {
-      clienteId: clienteIdNumber,
+      clienteId: isTemplateMode ? null : (clienteIdNumber as number),
+      template: isTemplateMode,
       nome: values.nome,
       dataInizio: values.dataInizio,
       dataFine: values.dataFine ?? null,
@@ -100,6 +104,8 @@ export function SchedaFormPage() {
           caricoKg: e.caricoKg,
           tempoRiposoSecondi: e.tempoRiposoSecondi,
           noteAdmin: e.noteAdmin || undefined,
+          progressioneAutomatica: e.progressioneAutomatica,
+          incrementoKg: e.incrementoKg,
         })),
       })),
     };
@@ -112,7 +118,7 @@ export function SchedaFormPage() {
         await createScheda.mutateAsync(payload);
         notifications.show({ color: 'green', message: 'Scheda creata' });
       }
-      navigate(`/admin/clienti/${clienteIdNumber}/schede`);
+      navigate(isTemplateMode ? '/admin/allenamenti/template' : `/admin/clienti/${clienteIdNumber}/schede`);
     } catch {
       notifications.show({ color: 'red', message: 'Errore nel salvataggio della scheda' });
     }
@@ -126,9 +132,21 @@ export function SchedaFormPage() {
 
   return (
     <Stack>
-      <Title order={2}>{isEditing ? 'Modifica scheda' : 'Nuova scheda'}</Title>
+      <Title order={2}>
+        {isTemplateMode
+          ? isEditing
+            ? 'Modifica template'
+            : 'Nuovo template'
+          : isEditing
+            ? 'Modifica scheda'
+            : 'Nuova scheda'}
+      </Title>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form
+        onSubmit={handleSubmit(onSubmit, (formErrors) => {
+          console.error('Validazione fallita:', formErrors);
+        })}
+      >
         <Stack>
           <Group grow>
             <TextInput label="Nome scheda" error={errors.nome?.message} {...register('nome')} />
@@ -209,7 +227,7 @@ export function SchedaFormPage() {
               Annulla
             </Button>
             <Button type="submit" loading={isPending}>
-              {isEditing ? 'Salva modifiche' : 'Crea scheda'}
+              {isEditing ? 'Salva modifiche' : isTemplateMode ? 'Crea template' : 'Crea scheda'}
             </Button>
           </Group>
         </Stack>

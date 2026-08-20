@@ -49,6 +49,8 @@ public class PacchettoService {
         pacchetto.setNumeroIncontriInclusi(request.numeroIncontriInclusi());
         pacchetto.setDurataMesi(request.durataMesi());
 
+        pacchettoRepository.save(pacchetto);
+
         return toResponse(pacchetto);
     }
 

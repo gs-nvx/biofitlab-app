@@ -4,9 +4,11 @@ export const esercizioGiornoSchema = z.object({
   esercizioId: z.string().min(1, 'Seleziona un esercizio'),
   serie: z.number({ error: 'Campo obbligatorio' }).min(1, 'Minimo 1'),
   ripetizioni: z.number({ error: 'Campo obbligatorio' }).min(1, 'Minimo 1'),
-  caricoKg: z.number().optional(),
-  tempoRiposoSecondi: z.number().optional(),
+  caricoKg: z.number().nullable().optional(),
+  tempoRiposoSecondi: z.number().nullable().optional(),
   noteAdmin: z.string().optional(),
+  progressioneAutomatica: z.boolean(),
+  incrementoKg: z.number().nullable().optional(),
 });
 
 export const giornoSchema = z.object({
